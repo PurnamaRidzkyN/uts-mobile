@@ -25,10 +25,7 @@ class _ScanScreenState extends State<ScanScreen> {
 
   Future<void> _initCamera() async {
     cameras = await availableCameras();
-    _controller = CameraController(
-      cameras[0],
-      ResolutionPreset.medium,
-    );
+    _controller = CameraController(cameras[0], ResolutionPreset.medium);
     _initializeControllerFuture = _controller.initialize();
     if (mounted) setState(() {});
   }
@@ -42,7 +39,9 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<String> _ocrFromFile(File imageFile) async {
     final inputImage = InputImage.fromFile(imageFile);
     final textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
-    final RecognizedText recognizedText = await textRecognizer.processImage(inputImage);
+    final RecognizedText recognizedText = await textRecognizer.processImage(
+      inputImage,
+    );
     textRecognizer.close();
     return recognizedText.text;
   }
@@ -70,45 +69,61 @@ class _ScanScreenState extends State<ScanScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saat mengambil/memproses foto: $e')),
+        const SnackBar(
+          content: Text(
+            'Pemindaian Gagal! Periksa Izin Kamera atau coba lagi.',
+          ),
+        ),
       );
     }
   }
 
   @override
-Widget build(BuildContext context) {
-  return FutureBuilder(
-    future: _initializeControllerFuture,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.done) {
-        return Scaffold(
-          appBar: AppBar(title: const Text('Kamera OCR')),
-          body: Column(
-            children: [
-              Expanded(
-                child: AspectRatio(
-                  aspectRatio: _controller.value.aspectRatio,
-                  child: CameraPreview(_controller),
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: _initializeControllerFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.done) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Kamera OCR')),
+            body: Column(
+              children: [
+                Expanded(
+                  child: AspectRatio(
+                    aspectRatio: _controller.value.aspectRatio,
+                    child: CameraPreview(_controller),
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: ElevatedButton.icon(
-                  onPressed: _takePicture,
-                  icon: const Icon(Icons.camera),
-                  label: const Text('Ambil Foto & Scan'),
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: ElevatedButton.icon(
+                    onPressed: _takePicture,
+                    icon: const Icon(Icons.camera),
+                    label: const Text('Ambil Foto & Scan'),
+                  ),
                 ),
+              ],
+            ),
+          );
+        } else {
+          return Scaffold(
+            backgroundColor: Colors.grey[900],
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  CircularProgressIndicator(color: Colors.yellow),
+                  SizedBox(height: 16),
+                  Text(
+                    'Memuat Kamera... Harap tunggu.',
+                    style: TextStyle(color: Colors.white, fontSize: 18),
+                  ),
+                ],
               ),
-            ],
-          ),
-        );
-      } else {
-        return const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        );
-      }
-    },
-  );
-}
-
+            ),
+          );
+        }
+      },
+    );
+  }
 }

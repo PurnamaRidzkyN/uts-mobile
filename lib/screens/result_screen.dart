@@ -17,9 +17,7 @@ class _ResultScreenState extends State<ResultScreen> {
   void initState() {
     super.initState();
     flutterTts = FlutterTts();
-    flutterTts.setLanguage("id-ID"); git add pubspec.yaml lib/screens/result_screen.dart
-git commit -m "UTS: Selesai Soal 3 Implementasi Flutter TTS"
-git push origin main
+    flutterTts.setLanguage("id-ID"); 
   }
 
   @override
